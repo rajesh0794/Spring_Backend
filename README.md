@@ -181,6 +181,21 @@ You can open `frontend/index.html` directly in your browser or serve it with VS 
 - **CORS Configured**: Allows smooth cross-origin communication between frontend and backend during development.
 
 ## 5. Security Highlights
+## 5. Security Highlights
+
+- **BCrypt Hashing**: 12 rounds password hashing.
+- **Stateless Sessions**: JWT tokens signed using HMAC-SHA256 with user roles and expiration.
+- **Anti-Enumeration**: Forgot password endpoint returns generic messages to prevent user enumeration.
+- **One-Time Reset Tokens**: Expire in 15 minutes and cannot be reused.
+- **CORS Configured**: Allows smooth cross-origin communication between frontend and backend during development.
+## 5. Security Highlights
+
+- **BCrypt Hashing**: 12 rounds password hashing.
+- **Stateless Sessions**: JWT tokens signed using HMAC-SHA256 with user roles and expiration.
+- **Anti-Enumeration**: Forgot password endpoint returns generic messages to prevent user enumeration.
+- **One-Time Reset Tokens**: Expire in 15 minutes and cannot be reused.
+- **CORS Configured**: Allows smooth cross-origin communication between frontend and backend during development.
+
 
 - **BCrypt Hashing**: 12 rounds password hashing.
 - **Stateless Sessions**: JWT tokens signed using HMAC-SHA256 with user roles and expiration.
