@@ -1,4 +1,4 @@
-# Production-Level Spring Boot Authentication System
+# Production-Level Spring Boot Authentication System# Production-Level Spring Boot Authentication System# Production-Level Spring Boot Authentication System
 
 A complete, production-ready full-stack authentication system with a **Spring Boot 3 + Spring Security 6 + JWT + MySQL** backend and modern **HTML5/CSS3/JavaScript (Fetch API)** frontend.
 
