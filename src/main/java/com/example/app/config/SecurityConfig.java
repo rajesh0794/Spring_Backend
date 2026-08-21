@@ -46,7 +46,9 @@ public class SecurityConfig {
                                 "/api/auth/login",
                                 "/api/auth/forgot-password",
                                 "/api/auth/reset-password",
-                                "/api/auth/verify-token"
+                                "/api/auth/verify-token",
+                                "/api/auth/validate-jwt",
+                                "/api/auth/refresh-token"
                         ).permitAll()
                         // Public options requests for CORS preflight
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()

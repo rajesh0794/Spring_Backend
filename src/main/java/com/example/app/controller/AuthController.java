@@ -51,6 +51,34 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.ok("Token verification status", Map.of("valid", valid)));
     }
 
+    @GetMapping("/validate-jwt")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> validateJwt(
+            @RequestHeader(value = "Authorization", required = false) String authHeader
+    ) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Missing or invalid Authorization header", Map.of("valid", false)));
+        }
+        String jwt = authHeader.substring(7);
+        boolean isValid = authService.validateJwt(jwt);
+        if (!isValid) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error("JWT is invalid or expired", Map.of("valid", false)));
+        }
+        String username = authService.getUsernameFromJwt(jwt);
+        return ResponseEntity.ok(ApiResponse.ok("JWT is valid", Map.of("valid", true, "username", username)));
+    }
+
+    @PostMapping("/refresh-token")
+    public ResponseEntity<ApiResponse<Map<String, String>>> refreshToken(
+            @RequestHeader(value = "Authorization", required = false) String authHeader
+    ) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Missing or invalid Authorization header"));
+        }
+        String jwt = authHeader.substring(7);
+        String newToken = authService.refreshToken(jwt);
+        return ResponseEntity.ok(ApiResponse.ok("Token refreshed successfully", Map.of("token", newToken, "type", "Bearer")));
+    }
+
     @PostMapping("/logout")
     public ResponseEntity<ApiResponse<Void>> logout() {
         return ResponseEntity.ok(ApiResponse.ok("Logged out successfully"));

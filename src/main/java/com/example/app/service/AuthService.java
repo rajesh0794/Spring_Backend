@@ -154,4 +154,22 @@ public class AuthService {
                 .map(t -> !t.isUsed() && !t.isExpired())
                 .orElse(false);
     }
+
+    public boolean validateJwt(String jwt) {
+        return jwtService.validateToken(jwt);
+    }
+
+    public String getUsernameFromJwt(String jwt) {
+        return jwtService.extractUsername(jwt);
+    }
+
+    public String refreshToken(String oldJwt) {
+        if (!jwtService.validateToken(oldJwt)) {
+            throw new BadRequestException("Invalid or expired JWT token");
+        }
+        String email = jwtService.extractUsername(oldJwt);
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new BadRequestException("User not found"));
+        return jwtService.generateToken(new CustomUserDetails(user));
+    }
 }

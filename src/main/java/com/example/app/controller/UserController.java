@@ -23,7 +23,7 @@ public class UserController {
         this.userService = userService;
     }
 
-    @GetMapping("/users/me")
+    @GetMapping({"/users/me", "/user/profile"})
     public ResponseEntity<ApiResponse<UserResponse>> getCurrentUser(@AuthenticationPrincipal UserDetails userDetails) {
         UserResponse user = userService.getUserByEmail(userDetails.getUsername());
         return ResponseEntity.ok(ApiResponse.ok("User profile retrieved", user));
@@ -36,6 +36,15 @@ public class UserController {
                 "status", "Active",
                 "systemHealth", "100%",
                 "accessLevel", "Full Administrator"
+        )));
+    }
+
+    @GetMapping("/staff/dashboard")
+    @PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getStaffDashboard() {
+        return ResponseEntity.ok(ApiResponse.ok("Staff portal data", Map.of(
+                "status", "Operational",
+                "role", "STAFF"
         )));
     }
 }
