@@ -1,0 +1,58 @@
+package com.example.app.controller;
+
+import com.example.app.dto.*;
+import com.example.app.service.AuthService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+
+    private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<ApiResponse<UserResponse>> register(@Valid @RequestBody RegisterRequest request) {
+        UserResponse registeredUser = authService.register(request);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok("User registered successfully", registeredUser));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<LoginResponse>> login(@Valid @RequestBody LoginRequest request) {
+        LoginResponse response = authService.login(request);
+        return ResponseEntity.ok(ApiResponse.ok("Login successful", response));
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<ApiResponse<Void>> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        authService.processForgotPassword(request);
+        // Return generic message to prevent email enumeration attacks
+        return ResponseEntity.ok(ApiResponse.ok("If that email address exists in our database, we will send a password reset link"));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<ApiResponse<Void>> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request);
+        return ResponseEntity.ok(ApiResponse.ok("Password has been reset successfully. You can now login with your new password."));
+    }
+
+    @GetMapping("/verify-token")
+    public ResponseEntity<ApiResponse<Map<String, Boolean>>> verifyToken(@RequestParam("token") String token) {
+        boolean valid = authService.verifyResetToken(token);
+        return ResponseEntity.ok(ApiResponse.ok("Token verification status", Map.of("valid", valid)));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<Void>> logout() {
+        return ResponseEntity.ok(ApiResponse.ok("Logged out successfully"));
+    }
+}
