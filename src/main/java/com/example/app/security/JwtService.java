@@ -27,14 +27,20 @@ public class JwtService {
     private long jwtExpirationMs;
 
     private SecretKey getSigningKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(jwtSecret);
-        // If decoded secret is smaller than 32 bytes (256 bits), pad/derive appropriately
-        if (keyBytes.length < 32) {
-            byte[] expandedKey = new byte[32];
-            System.arraycopy(keyBytes, 0, expandedKey, 0, Math.min(keyBytes.length, 32));
-            return Keys.hmacShaKeyFor(expandedKey);
+        try {
+            byte[] keyBytes = Decoders.BASE64.decode(jwtSecret);
+            if (keyBytes.length >= 32) {
+                return Keys.hmacShaKeyFor(keyBytes);
+            }
+        } catch (Exception ignored) {
         }
-        return Keys.hmacShaKeyFor(keyBytes);
+        byte[] rawBytes = jwtSecret.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        if (rawBytes.length < 32) {
+            byte[] padded = new byte[32];
+            System.arraycopy(rawBytes, 0, padded, 0, rawBytes.length);
+            return Keys.hmacShaKeyFor(padded);
+        }
+        return Keys.hmacShaKeyFor(rawBytes);
     }
 
     public String extractUsername(String token) {
